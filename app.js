@@ -180,6 +180,7 @@ function commit(label, fn) {
 let bannerTimer = null;
 function showBanner(text) {
   $('#bannerText').textContent = text;
+  $('#undo').hidden = !undoState;
   const b = $('#banner');
   b.hidden = false;
   clearTimeout(bannerTimer);
@@ -519,6 +520,7 @@ $('#showPair').addEventListener('click', () => {
     $('#pairState').textContent = 'Too long for a QR code: copy the link and open it on the phone.';
   }
   $('#pairDlg').showModal();
+  $('#settingsDlg').close();
 });
 
 $('#copyPair').addEventListener('click', async () => {
