@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoot &amp; Payment Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark">SP</span>
+    <h1>Shoot &amp; Payment Tracker</h1>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="right">
+    <button id="sync" class="sync" type="button" title="Sync status">Local only</button>
+    <button id="openSettings" class="ghost" type="button">Settings</button>
+    <button id="add" class="primary" type="button">Add shoot</button>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="tools" id="tools">
+  <input id="search" type="search" placeholder="Search client, type, notes" autocomplete="off">
+  <select id="fStage">
+    <option value="">All stages</option>
+    <option>Shoot</option>
+    <option>Not Edited</option>
+    <option>Edited</option>
+  </select>
+  <select id="fPay">
+    <option value="">All payments</option>
+    <option>Paid</option>
+    <option>Unpaid</option>
+    <option>Pending</option>
+  </select>
+  <div class="years" id="yearseg"></div>
+</section>
+
+<main id="view"></main>
+
+<aside id="drawer" class="drawer" hidden>
+  <form id="form" autocomplete="off">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Add shoot</h2>
+      <button type="button" class="ghost" id="closeDrawer" aria-label="Close">Close</button>
+    </div>
+    <label>Client / Project<input id="f-client" required placeholder="Bride &amp; groom, brand name, film"></label>
+    <label>Shoot Type<input id="f-type" placeholder="Wedding, corporate, product"></label>
+    <label>Editing Status
+      <select id="f-stage">
+        <option>Shoot</option>
+        <option>Not Edited</option>
+        <option>Edited</option>
+      </select>
+    </label>
+    <div class="pair">
+      <label>Shoot Date<input id="f-shootDate" type="date"></label>
+      <label>Paid Date<input id="f-paidDate" type="date"></label>
+    </div>
+    <div class="pair">
+      <label>Payment Amount (₹)<input id="f-amount" type="number" min="0" step="1" placeholder="0"></label>
+      <label>Amount to Receive (₹)<input id="f-toReceive" type="number" min="0" step="1" placeholder="0"></label>
+    </div>
+    <label class="check"><input id="f-paid" type="checkbox"> Payment received</label>
+    <label class="check"><input id="f-settled" type="checkbox"> Receivable settled</label>
+    <label>Notes<textarea id="f-notes" rows="3" placeholder="Deliverables, contact, anything"></textarea></label>
+    <div class="drawer-foot">
+      <button type="submit" class="primary">Save shoot</button>
+      <button type="button" class="danger" id="deleteShoot" hidden>Delete</button>
+    </div>
+  </form>
+</aside>
+
+<dialog id="settingsDlg" class="settings">
+  <form method="dialog" class="settings-form">
+    <h2>Save online</h2>
+    <p class="hint">Data is stored as <code>shoots.json</code> in your private GitHub repo. Create a fine-grained token with <strong>Contents: read and write</strong> on that one repo and paste it here. The token stays in this browser.</p>
+    <label>Repository<input id="s-repo" placeholder="you/shoot-payment-data" spellcheck="false"></label>
+    <label>File<input id="s-file" placeholder="shoots.json" spellcheck="false"></label>
+    <label>Token<input id="s-token" type="password" placeholder="github_pat_…" spellcheck="false"></label>
+    <div class="row">
+      <button type="button" class="primary" id="saveSettings">Save and sync</button>
+      <button type="button" class="ghost" id="clearSettings">Forget token</button>
+      <button type="submit" class="ghost" value="close">Close</button>
+    </div>
+    <p class="hint" id="settingsState"></p>
+  </form>
+</dialog>
+
+<div id="banner" class="banner" hidden>
+  <span id="bannerText"></span>
+  <button type="button" id="undo">Undo</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
