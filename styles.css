@@ -4,6 +4,7 @@
   --unpaid:#b42318; --chip:#f0f1ed; --radius:12px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0}
 body{
   background:var(--bg); color:var(--ink);

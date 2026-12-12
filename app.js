@@ -202,7 +202,8 @@ function render() {
   const list = visible();
   const sheet = view !== 'board' && view !== 'ledger';
   $('.kpis').hidden = sheet;
-  $('#tools').hidden = sheet;
+  $('#yearseg').hidden = sheet;
+  $('#tools').hidden = false;
   if (sheet) $('#view').innerHTML = sheetHtml(view, list);
   else {
     renderKpis(list);
