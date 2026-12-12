@@ -62,6 +62,7 @@ async function pull() {
   cfg.syncedAt = Date.now();
   saveCfg();
   if ((remote.updatedAt || 0) > (data.updatedAt || 0)) {
+    localStorage.setItem('spt.data.prev', JSON.stringify(data));   // keep what the remote replaces
     data = { updatedAt: remote.updatedAt || 0, shoots: remote.shoots || [] };
     saveLocal();
     return true;
@@ -536,6 +537,17 @@ $('#copyPair').addEventListener('click', async () => {
     $('#pairState').textContent = 'Copy failed — long-press the link.';
   }
 });
+$('#restorePrev').addEventListener('click', () => {
+  let prev = null;
+  try { prev = JSON.parse(localStorage.getItem('spt.data.prev')); } catch {}
+  if (!prev || !Array.isArray(prev.shoots)) {
+    $('#settingsState').textContent = 'No earlier copy saved on this device yet.';
+    return;
+  }
+  commit('Restored the previous copy', () => { data.shoots = prev.shoots; });
+  $('#settingsState').textContent = 'Restored ' + prev.shoots.length + ' shoot(s) from before the last sync.';
+});
+
 $('#closePair').addEventListener('click', () => { $('#pairDlg').close(); $('#pairCanvas').getContext('2d').clearRect(0, 0, 9999, 9999); });
 
 /* ---------------- events ---------------- */
