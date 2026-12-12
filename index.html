@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shoot &amp; Payment Tracker</title>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -115,6 +115,7 @@
   <div class="lock-card">
     <span class="mark">SP</span>
     <h2>Enter your PIN</h2>
+    <p class="hint" id="lockHint"></p>
     <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4-digit PIN" placeholder="••••">
     <button type="button" class="primary" id="pinGo">Unlock</button>
     <p class="hint" id="pinErr"></p>
@@ -126,7 +127,7 @@
   <button type="button" id="undo">Undo</button>
 </div>
 
-<script src="qr.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="qr.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

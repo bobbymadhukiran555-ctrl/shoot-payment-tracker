@@ -474,6 +474,11 @@ function lockApp() {
 async function unlockApp() {
   if ((await hashPin($('#pinInput').value.trim())) === cfg.pinHash) {
     $('#lock').hidden = true;
+    if (cfg.token) {
+      await syncNow();                                   // entering the PIN pulls the latest from GitHub
+    } else {
+      showBanner('Not paired — scan the code from your laptop to sync');
+    }
     return;
   }
   $('#pinErr').textContent = 'Wrong PIN';
@@ -721,6 +726,9 @@ if (paired) {
 if (cfg.pinHash) {
   $('#lock').hidden = false;
   $('#lockNow').hidden = false;
+  $('#lockHint').textContent = cfg.token
+    ? 'Your shoots load from GitHub as soon as you unlock.'
+    : 'Not paired yet. Pair this device once from the laptop, then this PIN brings your shoots in.';
   $('#pinInput').focus();
 }
 render();
