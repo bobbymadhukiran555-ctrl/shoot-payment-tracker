@@ -486,6 +486,51 @@ $('#pinGo').addEventListener('click', unlockApp);
 $('#pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockApp(); });
 $('#lockNow').addEventListener('click', lockApp);
 
+/* ---------------- pairing ---------------- */
+function pairLink() {
+  const base = location.origin + location.pathname + '#p=' + cfg.token;
+  const extra = (cfg.repo !== DEFAULT_REPO ? '&r=' + cfg.repo : '') + (cfg.file !== 'shoots.json' ? '&f=' + cfg.file : '');
+  return base + extra;
+}
+
+function readPairHash() {
+  if (!location.hash.startsWith('#p=')) return null;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const token = params.get('p');
+  return token ? { token, repo: params.get('r') || cfg.repo, file: params.get('f') || cfg.file } : null;
+}
+
+$('#showPair').addEventListener('click', () => {
+  if (!cfg.token) {
+    $('#settingsState').textContent = 'Add a token first — the phone needs it to read your repo.';
+    return;
+  }
+  const link = pairLink();
+  $('#pairState').textContent = '';
+  try {
+    QR.draw($('#pairCanvas'), link, 240);
+    $('#pairCanvas').hidden = false;
+    $('#pairLink').hidden = true;
+  } catch (e) {
+    // too long to encode: fall back to the link itself
+    $('#pairCanvas').hidden = true;
+    $('#pairLink').hidden = false;
+    $('#pairLink').value = link;
+    $('#pairState').textContent = 'Too long for a QR code: copy the link and open it on the phone.';
+  }
+  $('#pairDlg').showModal();
+});
+
+$('#copyPair').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(pairLink());
+    $('#pairState').textContent = 'Link copied.';
+  } catch {
+    $('#pairState').textContent = 'Copy failed — long-press the link.';
+  }
+});
+$('#closePair').addEventListener('click', () => { $('#pairDlg').close(); $('#pairCanvas').getContext('2d').clearRect(0, 0, 9999, 9999); });
+
 /* ---------------- events ---------------- */
 $('#add').addEventListener('click', () => openDrawer(null));
 $('#closeDrawer').addEventListener('click', closeDrawer);
@@ -662,6 +707,15 @@ $('#sync').addEventListener('click', async () => {
 
 /* ---------------- boot ---------------- */
 loadLocal();
+const paired = readPairHash();
+if (paired) {
+  cfg.token = paired.token;
+  cfg.repo = paired.repo;
+  cfg.file = paired.file;
+  cfg.sha = null;
+  saveCfg();
+  history.replaceState(null, '', location.pathname + location.search);   // keep the token out of the address bar
+}
 if (cfg.pinHash) {
   $('#lock').hidden = false;
   $('#lockNow').hidden = false;
@@ -669,6 +723,7 @@ if (cfg.pinHash) {
 }
 render();
 setSync(cfg.token ? 'saved' : 'local', cfg.token ? 'Connected' : 'Local only');
+if (paired) showBanner('Paired with your laptop');
 
 async function syncNow() {
   if (!cfg.token || !$('#lock').hidden) return;

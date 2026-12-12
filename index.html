@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shoot &amp; Payment Tracker</title>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -85,12 +85,30 @@
     <label>4-digit PIN (optional — locks the app on this device)<input id="s-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" spellcheck="false"></label>
     <button type="button" class="ghost" id="clearPin" hidden>Remove PIN</button>
     <div class="row">
+      <button type="button" class="ghost" id="showPair">Pair a phone</button>
+    </div>
+    <div class="row">
       <button type="button" class="primary" id="saveSettings">Save and sync</button>
       <button type="button" class="ghost" id="clearSettings">Forget token</button>
       <button type="submit" class="ghost" value="close">Close</button>
     </div>
     <p class="hint" id="settingsState"></p>
   </form>
+</dialog>
+
+<dialog id="pairDlg" class="settings">
+  <div class="settings-form">
+    <h2>Pair a phone</h2>
+    <p class="hint">Scan this with your phone's camera. It opens the tracker signed in to your repo and syncing starts on its own.</p>
+    <canvas id="pairCanvas" class="qr" width="240" height="240"></canvas>
+    <p class="hint">Anyone who photographs this code gets your token, so close this when you have scanned it.</p>
+    <div class="row">
+      <button type="button" class="ghost" id="copyPair">Copy link</button>
+      <button type="button" class="primary" id="closePair">Done</button>
+    </div>
+    <p class="hint" id="pairState"></p>
+    <input id="pairLink" readonly hidden>
+  </div>
 </dialog>
 
 <div id="lock" class="lock" hidden>
@@ -108,6 +126,7 @@
   <button type="button" id="undo">Undo</button>
 </div>
 
-<script src="app.js?v=4"></script>
+<script src="qr.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
