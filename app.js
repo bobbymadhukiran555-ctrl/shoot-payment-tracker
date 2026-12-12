@@ -613,6 +613,12 @@ $('#saveSettings').addEventListener('click', async () => {
   saveCfg();
   $('#lockNow').hidden = !cfg.pinHash;
   $('#settingsState').textContent = 'Checking…';
+  if (!cfg.token) {
+    setSync('local', 'Local only');
+    $('#settingsState').textContent = 'Saved in this browser only. Add a token to sync.';
+    render();
+    return;
+  }
   try {
     await pull();
     await pushOnce();
