@@ -51,20 +51,22 @@ const ghHeaders = () => ({
 });
 
 async function pull() {
-  if (!cfg.token) return;
+  if (!cfg.token) return false;
   const res = await fetch(`${fileUrl()}?ref=main&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
-  if (res.status === 404) return;
+  if (res.status === 404) return false;
   if (!res.ok) throw new Error(res.status === 401 ? 'Token rejected' : 'Read failed (' + res.status + ')');
   const body = await res.json();
   cfg.sha = body.sha;
   saveCfg();
   const remote = JSON.parse(b64decode(body.content));
+  cfg.syncedAt = Date.now();
+  saveCfg();
   if ((remote.updatedAt || 0) > (data.updatedAt || 0)) {
     data = { updatedAt: remote.updatedAt || 0, shoots: remote.shoots || [] };
     saveLocal();
+    return true;
   }
-  cfg.syncedAt = Date.now();
-  saveCfg();
+  return false;
 }
 
 async function pushOnce() {
@@ -243,6 +245,7 @@ function renderKpis(list) {
 function cardHtml(s) {
   const c = calc(s);
   return `<article class="card" draggable="true" data-id="${esc(s.id)}">
+    <button type="button" class="card-del" data-act="del" data-id="${esc(s.id)}" aria-label="Delete ${esc(s.client || 'shoot')}">✕</button>
     <div class="name" data-act="edit" data-id="${esc(s.id)}">${esc(s.client || 'Untitled')}</div>
     <div class="meta">${esc([s.type, fmtDate(s.shootDate)].filter((x) => x && x !== '—').join(' · ') || 'No date')}</div>
     <div class="line">
@@ -292,15 +295,16 @@ function ledgerHtml(list) {
       <td>${toR(s) ? `<button type="button" class="chip ${s.settled ? 'paid' : 'pending'}" data-act="settle" data-id="${esc(s.id)}">${s.settled ? 'Settled' : 'Not settled'}</button>` : '<span class="muted">—</span>'}</td>
       <td class="num ${c.pending ? '' : 'muted'}">${esc(inr(c.pending))}</td>
       <td>${esc(s.notes || '')}</td>
+      <td><button type="button" class="tiny" data-act="del" data-id="${esc(s.id)}">Delete</button></td>
     </tr>`;
     })
     .join('');
   return `<div class="tablewrap"><table>
     <thead><tr>
       <th>S.No.</th><th>Client / Project</th><th>Type</th><th>Edit status</th><th>Shoot date</th>
-      <th>Payment</th><th>Amount</th><th>To receive</th><th>Settlement</th><th>Pending</th><th>Notes</th>
+      <th>Payment</th><th>Amount</th><th>To receive</th><th>Settlement</th><th>Pending</th><th>Notes</th><th></th>
     </tr></thead>
-    <tbody>${rows || `<tr><td colspan="11" class="empty">No shoots match. Add one with “Add shoot”.</td></tr>`}</tbody>
+    <tbody>${rows || `<tr><td colspan="12" class="empty">No shoots match. Add one with “Add shoot”.</td></tr>`}</tbody>
   </table></div>`;
 }
 
@@ -448,6 +452,40 @@ $('#f-toReceive').addEventListener('input', (e) => {
   if (num(e.target.value) > 0) $('#f-settled').checked = false;   // a new receivable is not settled yet
 });
 
+/* ---------------- pin lock ---------------- */
+async function hashPin(pin) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('spt:' + pin));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return 'plain:' + pin;   // file:// has no crypto.subtle
+  }
+}
+
+function lockApp() {
+  if (!cfg.pinHash) return;
+  $('#lock').hidden = false;
+  $('#pinInput').value = '';
+  $('#pinErr').textContent = '';
+  $('#pinInput').focus();
+}
+
+async function unlockApp() {
+  if ((await hashPin($('#pinInput').value.trim())) === cfg.pinHash) {
+    $('#lock').hidden = true;
+    return;
+  }
+  $('#pinErr').textContent = 'Wrong PIN';
+  $('#pinInput').value = '';
+  const card = document.querySelector('.lock-card');
+  card.classList.add('shake');
+  setTimeout(() => card.classList.remove('shake'), 300);
+}
+
+$('#pinGo').addEventListener('click', unlockApp);
+$('#pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockApp(); });
+$('#lockNow').addEventListener('click', lockApp);
+
 /* ---------------- events ---------------- */
 $('#add').addEventListener('click', () => openDrawer(null));
 $('#closeDrawer').addEventListener('click', closeDrawer);
@@ -485,6 +523,10 @@ document.addEventListener('click', (e) => {
   if (el.dataset.act === 'settle') {
     const next = !s.settled;
     commit(next ? 'Receivable settled' : 'Receivable not settled', () => { s.settled = next; });
+  }
+  if (el.dataset.act === 'del') {
+    if (!confirm(`Delete “${s.client || 'Untitled'}”? You can undo right after.`)) return;
+    commit('Shoot deleted', () => { data.shoots = data.shoots.filter((x) => x.id !== s.id); });
   }
 });
 
@@ -553,6 +595,8 @@ $('#openSettings').addEventListener('click', () => {
   $('#s-repo').value = cfg.repo;
   $('#s-file').value = cfg.file;
   $('#s-token').value = cfg.token;
+  $('#s-pin').value = '';
+  $('#clearPin').hidden = !cfg.pinHash;
   $('#settingsState').textContent = cfg.token
     ? (cfg.syncedAt ? 'Connected. Last sync ' + new Date(cfg.syncedAt).toLocaleString('en-GB') : 'Connected. Nothing saved yet.')
     : 'No token: data stays in this browser only.';
@@ -563,8 +607,11 @@ $('#saveSettings').addEventListener('click', async () => {
   cfg.repo = $('#s-repo').value.trim() || DEFAULT_REPO;
   cfg.file = $('#s-file').value.trim() || 'shoots.json';
   cfg.token = $('#s-token').value.trim();
+  const pin = $('#s-pin').value.trim();
+  if (/^\d{4}$/.test(pin)) cfg.pinHash = await hashPin(pin);
   cfg.sha = null;
   saveCfg();
+  $('#lockNow').hidden = !cfg.pinHash;
   $('#settingsState').textContent = 'Checking…';
   try {
     await pull();
@@ -580,6 +627,15 @@ $('#saveSettings').addEventListener('click', async () => {
     setSync('error', 'Not connected — open Settings');
     $('#settingsState').textContent = 'Failed: ' + e.message;
   }
+});
+
+$('#clearPin').addEventListener('click', () => {
+  cfg.pinHash = '';
+  saveCfg();
+  $('#clearPin').hidden = true;
+  $('#lockNow').hidden = true;
+  $('#lock').hidden = true;
+  $('#settingsState').textContent = 'PIN removed.';
 });
 
 $('#clearSettings').addEventListener('click', () => {
@@ -600,13 +656,34 @@ $('#sync').addEventListener('click', async () => {
 
 /* ---------------- boot ---------------- */
 loadLocal();
+if (cfg.pinHash) {
+  $('#lock').hidden = false;
+  $('#lockNow').hidden = false;
+  $('#pinInput').focus();
+}
 render();
 setSync(cfg.token ? 'saved' : 'local', cfg.token ? 'Connected' : 'Local only');
+
+async function syncNow() {
+  if (!cfg.token || !$('#lock').hidden) return;
+  try {
+    const changed = await pull();
+    if (changed) render();
+    setSync('saved', changed ? 'Updated from GitHub' : 'Synced');
+  } catch (e) {
+    setSync('error', e.message + ' — tap to retry');
+  }
+}
+
 if (cfg.token) {
   pull()
-    .then(() => { render(); setSync('saved', 'Connected'); })
+    .then((changed) => { if (changed) render(); setSync('saved', 'Connected'); })
     .catch((e) => setSync('error', e.message + ' — open Settings'));
 }
 
+// ponytail: pull when the tab comes back into view rather than on a timer; enough for two devices that are not open at the same minute
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+window.addEventListener('online', syncNow);
+
 // ponytail: hooks for the browser check, harmless in normal use
-window.__spt = { get data() { return data; }, cfg, commit, render, pull, pushOnce };
+window.__spt = { get data() { return data; }, cfg, commit, render, pull, pushOnce, syncNow };

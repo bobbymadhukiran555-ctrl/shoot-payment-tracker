@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shoot &amp; Payment Tracker</title>
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -16,6 +16,7 @@
   <div class="right">
     <button id="sync" class="sync" type="button" title="Sync status">Local only</button>
     <button id="openSettings" class="ghost" type="button">Settings</button>
+    <button id="lockNow" class="ghost" type="button" hidden>Lock</button>
     <button id="add" class="primary" type="button">Add shoot</button>
   </div>
 </header>
@@ -81,6 +82,8 @@
     <label>Repository<input id="s-repo" placeholder="you/shoot-payment-data" spellcheck="false"></label>
     <label>File<input id="s-file" placeholder="shoots.json" spellcheck="false"></label>
     <label>Token<input id="s-token" type="password" placeholder="github_pat_…" spellcheck="false"></label>
+    <label>4-digit PIN (optional — locks the app on this device)<input id="s-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" spellcheck="false"></label>
+    <button type="button" class="ghost" id="clearPin" hidden>Remove PIN</button>
     <div class="row">
       <button type="button" class="primary" id="saveSettings">Save and sync</button>
       <button type="button" class="ghost" id="clearSettings">Forget token</button>
@@ -90,11 +93,21 @@
   </form>
 </dialog>
 
+<div id="lock" class="lock" hidden>
+  <div class="lock-card">
+    <span class="mark">SP</span>
+    <h2>Enter your PIN</h2>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4-digit PIN" placeholder="••••">
+    <button type="button" class="primary" id="pinGo">Unlock</button>
+    <p class="hint" id="pinErr"></p>
+  </div>
+</div>
+
 <div id="banner" class="banner" hidden>
   <span id="bannerText"></span>
   <button type="button" id="undo">Undo</button>
 </div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

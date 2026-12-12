@@ -8,6 +8,8 @@ Live: https://bobbymadhukiran555-ctrl.github.io/shoot-payment-tracker/
 
 - **Board** — four columns: *Shoot*, *Not Edited*, *Edited*, *Unpaid*. Drag a card to a stage column to set its edit status and mark it paid; drag to *Unpaid* to mark it unpaid. Dragging is a mouse/trackpad gesture; on a phone use the *Edit status* select in the Ledger or the chips on the card.
 - **Ledger** — every shoot in a table with inline stage, payment, amount and receivable controls.
+- **Delete** — the ✕ on any card, *Delete* on a ledger row, or the red button in the edit drawer. Undo sits in the banner for nine seconds after.
+- **PIN lock** — Settings → *4-digit PIN*. The app asks for it on load; *Lock* in the header closes it again. Unlock lasts for the session.
 - **2026 / 2027** — the year sheets: S.No., payment status, days to pay, days from shoot fill themselves, plus a KPI strip and the two charts (payment donut, edit stage bars).
 
 ## Money rules
@@ -31,6 +33,8 @@ The app writes `shoots.json` to a private repo through the GitHub API. Set it up
 4. Open the app → **Settings** → paste the token → **Save and sync**.
 
 Then the pill in the header reads *Saved* with the time. No token means everything stays in that browser's storage, which is fine for a quick look but not a backup.
+
+Once a token is set the app syncs by itself: it writes after every change, and reads from GitHub whenever you return to the tab or come back online, so the phone and the laptop catch up without you pressing anything.
 
 Data lives in `shoot-payment-data/shoots.json` as plain JSON. Commit history is your version history.
 
