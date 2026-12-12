@@ -36,6 +36,10 @@ Then the pill in the header reads *Saved* with the time. No token means everythi
 
 Once a token is set the app syncs by itself: it writes after every change, and reads from GitHub whenever you return to the tab or come back online, so the phone and the laptop catch up without you pressing anything.
 
+### Pairing a phone, without typing
+
+Laptop → **Settings → Pair a phone** → scan the QR with the phone's camera. The link carries the repo and the token, so the phone opens already connected and starts syncing. Close the dialog once you have scanned: anyone who photographs that code gets your token.
+
 Data lives in `shoot-payment-data/shoots.json` as plain JSON. Commit history is your version history.
 
 **Limits worth knowing:** a card sits in exactly one board column — if it is unpaid it shows under *Unpaid* with its stage chip on the card, not in its stage column. Sync is last-write-wins by timestamp, so edit on one device at a time. The token sits in that browser's storage; forget it from Settings on a shared machine.
@@ -47,5 +51,6 @@ Data lives in `shoot-payment-data/shoots.json` as plain JSON. Commit history is 
 | `index.html` | Page structure, drawer, settings dialog |
 | `styles.css` | All styling |
 | `app.js` | State, filtering, board/ledger/sheet rendering, GitHub sync |
+| `qr.js` | Small QR encoder (byte mode, ECC L, versions 1–10) used for pairing |
 
 No build step, no dependencies. Edit and push; Pages serves what you push.
